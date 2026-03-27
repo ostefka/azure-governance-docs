@@ -41,25 +41,28 @@ Unlike SharePoint or shared drives, changes cannot be made silently — every mo
 
 We created a single Azure DevOps project called **`Azure-Governance`** with three repositories:
 
-```
-Azure DevOps Organization: dev.azure.com/cdx25
-│
-└── Project: Azure-Governance
-    │
-    ├── Repo: governance-shared          ← YOUR guidance & templates
-    │   ├── README.md                    ← Project overview
-    │   ├── guidance/
-    │   │   └── security-guidance.md     ← Security rules for vendors
-    │   └── templates/
-    │       └── solution-template.yaml   ← Blank template vendors must fill
-    │
-    ├── Repo: vendor-contoso             ← VENDOR-SPECIFIC (one per vendor)
-    │   ├── README.md                    ← Instructions for this vendor
-    │   └── solutions/
-    │       └── contoso-erp-api.yaml     ← Filled template (sample)
-    │
-    └── Repo: compliance-reports         ← AI-GENERATED reports
-        └── README.md                    ← Overview
+```mermaid
+graph TD
+    ORG["<b>Azure DevOps Organization</b><br/>dev.azure.com/cdx25"] --> PROJ["<b>Project: Azure-Governance</b>"]
+
+    PROJ --> GS["📁 <b>governance-shared</b><br/><i>YOUR guidance & templates</i>"]
+    PROJ --> VC["📁 <b>vendor-contoso</b><br/><i>VENDOR-SPECIFIC — one per vendor</i>"]
+    PROJ --> CR["📁 <b>compliance-reports</b><br/><i>AI-GENERATED reports</i>"]
+
+    GS --> GS1["README.md"]
+    GS --> GS2["guidance/security-guidance.md"]
+    GS --> GS3["templates/solution-template.yaml"]
+
+    VC --> VC1["README.md"]
+    VC --> VC2["solutions/contoso-erp-api.yaml"]
+
+    CR --> CR1["README.md"]
+
+    style ORG fill:#0078d4,color:#fff
+    style PROJ fill:#005a9e,color:#fff
+    style GS fill:#0078d4,color:#fff
+    style VC fill:#107c10,color:#fff
+    style CR fill:#d83b01,color:#fff
 ```
 
 ### 2.4 Role of Each Repository
@@ -87,53 +90,31 @@ Azure DevOps Organization: dev.azure.com/cdx25
 
 ### Step-by-step process:
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    VENDOR ONBOARDING WORKFLOW                    │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    S1["<b>Step 1: INVITE</b><br/>Customer invites vendor as Entra B2B guest<br/>Grants access to governance-shared + vendor repo"]
+    S2["<b>Step 2: READ GUIDANCE</b><br/>Vendor reads security-guidance.md<br/>Vendor downloads solution-template.yaml"]
+    S3["<b>Step 3: FILL TEMPLATE</b><br/>Vendor fills YAML template<br/>Creates branch → commits → opens Pull Request"]
+    S4{"<b>Step 4: REVIEW</b><br/>Customer reviews:<br/>✅ All fields filled?<br/>✅ Meets security guidance?<br/>✅ No red flags?"}
+    S4A["Request changes"]
+    S5["<b>Step 5: MERGE & LOCK</b><br/>PR merged to main<br/>Declaration becomes the 'contract'<br/>Future changes require new PR"]
+    S6["<b>Step 6: COMPLIANCE CHECK</b><br/>AI reads YAML declaration<br/>AI queries Azure Resource Graph<br/>Produces compliance report"]
+    S7["<b>Step 7: ONGOING MONITORING</b><br/>Periodic re-checks detect drift<br/>Vendor submits new PR if architecture changes"]
 
-Step 1: INVITE
-   Customer invites vendor contact as Entra B2B guest
-   Customer grants access to governance-shared (read) + vendor repo (contribute)
-                              │
-                              ▼
-Step 2: READ GUIDANCE
-   Vendor reads security-guidance.md
-   Vendor downloads solution-template.yaml
-                              │
-                              ▼
-Step 3: FILL TEMPLATE
-   Vendor fills in the YAML template for their solution
-   Vendor creates a new branch in their repo
-   Vendor commits the filled template
-   Vendor creates a Pull Request
-                              │
-                              ▼
-Step 4: REVIEW & APPROVE
-   Customer team receives PR notification
-   Customer reviews the declaration:
-     - Are all required fields filled?
-     - Does the architecture meet security guidance?
-     - Are there any red flags?
-   Customer approves or requests changes
-                              │
-                              ▼
-Step 5: MERGE (LOCK)
-   Once approved, PR is merged to main
-   The declaration is now the "contract"
-   Any future changes require a new PR + approval
-                              │
-                              ▼
-Step 6: COMPLIANCE CHECK
-   AI reads the vendor's YAML declaration
-   AI queries actual Azure configuration via Resource Graph
-   AI produces a compliance report highlighting mismatches
-   Report is stored in compliance-reports repo
-                              │
-                              ▼
-Step 7: ONGOING MONITORING
-   Periodic re-checks detect configuration drift
-   Vendor must submit new PR if architecture changes
+    S1 --> S2 --> S3 --> S4
+    S4 -->|Approved| S5
+    S4 -->|Changes needed| S4A --> S3
+    S5 --> S6 --> S7
+    S7 -.->|"Drift detected"| S3
+
+    style S1 fill:#0078d4,color:#fff
+    style S2 fill:#0078d4,color:#fff
+    style S3 fill:#107c10,color:#fff
+    style S4 fill:#ffb900,color:#000
+    style S4A fill:#d83b01,color:#fff
+    style S5 fill:#107c10,color:#fff
+    style S6 fill:#8661c5,color:#fff
+    style S7 fill:#005a9e,color:#fff
 ```
 
 ### What the vendor sees:
@@ -243,45 +224,33 @@ For a typical setup with 3 vendors:
 
 ## 8. Solution Architecture Diagram
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         AZURE DEVOPS                                │
-│  ┌───────────────────┐  ┌──────────────────┐  ┌──────────────────┐ │
-│  │ governance-shared  │  │ vendor-contoso   │  │ compliance-      │ │
-│  │                   │  │                  │  │ reports          │ │
-│  │ • Security Guide  │  │ • Filled YAML    │  │ • AI-generated   │ │
-│  │ • Blank Template  │  │   template       │  │   compliance     │ │
-│  │                   │  │ • Architecture   │  │   reports        │ │
-│  │ READ: All vendors │  │   diagrams       │  │                  │ │
-│  │ WRITE: Customer   │  │                  │  │ READ: Customer   │ │
-│  │                   │  │ READ+PR: Contoso │  │ WRITE: AI/Script │ │
-│  │                   │  │ NO ACCESS: Others│  │                  │ │
-│  └───────────────────┘  └──────┬───────────┘  └────────▲─────────┘ │
-│                                │                       │           │
-└────────────────────────────────┼───────────────────────┼───────────┘
-                                 │                       │
-                    Vendor declares                AI checks
-                    what they deploy              declarations
-                                 │                vs. reality
-                                 ▼                       │
-┌────────────────────────────────────────────────────────┐│
-│                    AZURE SUBSCRIPTION                  ││
-│                                                        ││
-│  ┌────────────┐  ┌────────────┐  ┌────────────┐      ││
-│  │ Resource   │  │ Resource   │  │ Azure      │──────┘│
-│  │ Group:     │  │ Group:     │  │ Resource   │       │
-│  │ Contoso    │  │ Fabrikam   │  │ Graph API  │       │
-│  │            │  │            │  │            │       │
-│  └────────────┘  └────────────┘  └────────────┘       │
-│                                                        │
-│  ┌─────────────────────────────────────────────┐      │
-│  │ Azure Policy (Audit + Deny)                 │      │
-│  │ • Enforce managed identity                  │      │
-│  │ • Require private endpoints                 │      │
-│  │ • Mandate required tags                     │      │
-│  └─────────────────────────────────────────────┘      │
-│                                                        │
-└────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    subgraph ADO["☁️ AZURE DEVOPS"]
+        GS["<b>governance-shared</b><br/>• Security Guide<br/>• Blank Template<br/><i>READ: All vendors</i><br/><i>WRITE: Customer</i>"]
+        VR["<b>vendor-contoso</b><br/>• Filled YAML template<br/>• Architecture diagrams<br/><i>READ+PR: Contoso</i><br/><i>NO ACCESS: Others</i>"]
+        CR["<b>compliance-reports</b><br/>• AI-generated reports<br/><i>READ: Customer</i><br/><i>WRITE: AI/Script</i>"]
+    end
+
+    subgraph AZ["☁️ AZURE SUBSCRIPTION"]
+        RG1["Resource Group:<br/><b>Contoso</b>"]
+        RG2["Resource Group:<br/><b>Fabrikam</b>"]
+        ARG["Azure Resource<br/>Graph API"]
+        POL["<b>Azure Policy</b><br/>• Enforce managed identity<br/>• Require private endpoints<br/>• Mandate required tags"]
+    end
+
+    VR -->|"Vendor declares<br/>what they deploy"| RG1
+    ARG -->|"AI checks declarations<br/>vs. reality"| CR
+
+    style ADO fill:#f3f2f1,color:#000
+    style AZ fill:#e1dfdd,color:#000
+    style GS fill:#0078d4,color:#fff
+    style VR fill:#107c10,color:#fff
+    style CR fill:#d83b01,color:#fff
+    style RG1 fill:#0078d4,color:#fff
+    style RG2 fill:#0078d4,color:#fff
+    style ARG fill:#8661c5,color:#fff
+    style POL fill:#ffb900,color:#000
 ```
 
 ---
