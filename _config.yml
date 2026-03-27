@@ -1,0 +1,5 @@
+title: Azure Governance Solution
+description: Vendor management governance framework for Azure
+remote_theme: pages-themes/minimal@v0.2.0
+plugins:
+  - jekyll-remote-theme
