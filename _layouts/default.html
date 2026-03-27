@@ -1,66 +1,187 @@
 <!DOCTYPE html>
 <html lang="en-US">
-  <head>
-    <meta charset='utf-8'>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}" media="screen" type="text/css">
-    <link rel="stylesheet" href="{{ '/assets/css/print.css' | relative_url }}" media="print" type="text/css">
-    <!--[if lt IE 9]>
-    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-    <![endif]-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azure-blue: #0078d4;
+      --azure-dark: #002050;
+      --azure-light: #deecf9;
+      --text: #323130;
+      --text-light: #605e5c;
+      --bg: #ffffff;
+      --bg-alt: #faf9f8;
+      --border: #edebe9;
+      --max-width: 960px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--azure-dark) 0%, var(--azure-blue) 100%);
+      color: #fff;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    .content {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+    h1, h2, h3, h4 { color: var(--azure-dark); margin-top: 2.2rem; margin-bottom: 0.8rem; }
+    h1 { font-size: 1.8rem; border-bottom: 3px solid var(--azure-blue); padding-bottom: 0.4rem; }
+    h2 { font-size: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.35rem; }
+    h3 { font-size: 1.2rem; color: var(--azure-blue); }
+    h4 { font-size: 1.05rem; }
+    p { margin-bottom: 1rem; }
+    a { color: var(--azure-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--azure-light);
+      font-weight: 600;
+      color: var(--azure-dark);
+    }
+    tr:nth-child(even) { background: var(--bg-alt); }
+    blockquote {
+      border-left: 4px solid var(--azure-blue);
+      background: var(--azure-light);
+      padding: 0.8rem 1.2rem;
+      margin: 1rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.95rem;
+    }
+    blockquote p { margin-bottom: 0; }
+    code {
+      background: #f3f2f1;
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+      font-size: 0.9em;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+    }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+    li { margin-bottom: 0.3rem; }
+    li > ul, li > ol { margin-top: 0.2rem; margin-bottom: 0.2rem; }
+    hr {
+      border: none;
+      border-top: 2px solid var(--border);
+      margin: 2.5rem 0;
+    }
+    input[type="checkbox"] { margin-right: 0.4rem; }
+    .task-list-item { list-style: none; margin-left: -1.2rem; }
 
-{% seo %}
+    .mermaid {
+      text-align: center;
+      margin: 1.5rem 0;
+      background: var(--bg-alt);
+      padding: 1.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    pre:has(> code.language-mermaid) {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
 
-    <style>
-      .mermaid {
-        text-align: center;
-        margin: 1.5em 0;
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-light);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+    @media (max-width: 700px) {
+      header { padding: 2rem 1rem; }
+      header h1 { font-size: 1.6rem; }
+      .content { padding: 1.5rem 1rem; }
+      table { font-size: 0.82rem; }
+      th, td { padding: 0.4rem 0.5rem; }
+    }
+    @media print {
+      header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+      .content { max-width: 100%; }
+      .mermaid { border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ site.title }}</h1>
+    <p>{{ site.description }}</p>
+  </header>
+  <main class="content">
+    {{ content }}
+  </main>
+  <footer>
+    Azure Governance Solution &mdash; {{ site.time | date: '%B %Y' }}
+  </footer>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#0078d4',
+        primaryTextColor: '#fff',
+        primaryBorderColor: '#005a9e',
+        lineColor: '#005a9e',
+        secondaryColor: '#deecf9',
+        tertiaryColor: '#f3f2f1'
       }
-      pre:has(> code.language-mermaid) {
-        background: none;
-        border: none;
-        box-shadow: none;
-        padding: 0;
-      }
-    </style>
-  </head>
-
-  <body>
-    <header>
-      <div class="inner">
-        <a href="{{ '/' | absolute_url }}">
-          <h1>{{ site.title | default: site.github.repository_name }}</h1>
-        </a>
-        <h2>{{ site.description | default: site.github.project_tagline }}</h2>
-        {% if site.github.is_project_page %}
-          <a href="{{ site.github.repository_url }}" class="button"><small>View the Project on GitHub</small><br />{{ site.github.repository_nwo }}</a>
-        {% endif %}
-      </div>
-    </header>
-
-    <div id="content-wrapper">
-      <div class="inner clearfix">
-        <section id="main-content">
-          {{ content }}
-        </section>
-      </div>
-    </div>
-
-    <script type="module">
-      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-      mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { primaryColor: '#0078d4', primaryTextColor: '#fff', primaryBorderColor: '#005a9e', lineColor: '#005a9e', secondaryColor: '#f3f2f1', tertiaryColor: '#e1dfdd' }});
-
-      // Convert ```mermaid code blocks rendered by Jekyll into mermaid-renderable divs
-      document.querySelectorAll('pre > code.language-mermaid').forEach((codeEl) => {
-        const pre = codeEl.parentElement;
-        const div = document.createElement('div');
-        div.className = 'mermaid';
-        div.textContent = codeEl.textContent;
-        pre.parentElement.replaceChild(div, pre);
-      });
-
-      await mermaid.run();
-    </script>
-  </body>
+    });
+    document.querySelectorAll('pre > code.language-mermaid').forEach((codeEl) => {
+      const pre = codeEl.parentElement;
+      const div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = codeEl.textContent;
+      pre.parentElement.replaceChild(div, pre);
+    });
+    await mermaid.run();
+  </script>
+</body>
 </html>
